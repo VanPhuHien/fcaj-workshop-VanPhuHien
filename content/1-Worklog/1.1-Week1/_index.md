@@ -34,7 +34,7 @@ pre: " <b> 1.1. </b> "
 * Got familiar with the AWS Management Console, AWS CLI, AWS SDK and can distinguish Root User from IAM User.
 * Learned about VS Code, Snagit, Draw.io, Hugo and Markdown for building Workshops, managing content and drafting documents.
 * Created an AWS account and set up Multi-Factor Authentication (MFA) with a virtual device.
-* Practiced launching an Amazon EC2 virtual server.
+* Practiced launching an Amazon EC2 virtual server successfully.
 * Gained an overview of Amazon Bedrock and the AWS Shared Responsibility Model.
 * Understood AWS pricing models, the role of AWS Budgets, Cost Allocation Tags and the AWS Support tiers.
 * Know how to track Free Tier usage, check costs by service and set up an email budget alert.

@@ -12,7 +12,7 @@ pre: " <b> 1.3. </b> "
 * Learn about and build a Hybrid DNS architecture combined between On-Premises and Amazon Route 53 Resolver with AWS Managed Microsoft Active Directory.
 * Research the characteristics, working mechanisms and limits of VPC Peering Connection in the AWS network model.
 * Practice setting up VPC Peering, routing between two separate VPCs and configuring the Cross-Peer DNS resolution feature.
-* Practice using CloudFormation Templates to automate the provisioning of lab infrastructure and to clean up resources afterwards.
+* Practice using CloudFormation Templates to automate the provisioning of lab infrastructure.
 
 ### Tasks to be carried out this week
 
@@ -27,11 +27,11 @@ pre: " <b> 1.3. </b> "
 ### Week 3 Achievements
 
 * Successfully allocated an Elastic IP and set up a NAT Gateway to allow EC2 instances in a Private Subnet to access the outbound Internet securely.
-* Tested the EC2 Instance Connect Endpoint (EICE) solution, which supports direct SSH/RDP access to Private EC2 instances without a Public IP or Bastion Host.
+* Tested the EC2 Instance Connect Endpoint (EICE) solution successfully, which supports direct SSH/RDP access to Private EC2 instances without a Public IP or Bastion Host.
 * Understood the Hybrid DNS model and how Amazon Route 53 Resolver works with Inbound/Outbound Endpoints and Resolver Rules.
 * Deployed CloudFormation Templates to automatically provision network infrastructure, an RDGW Host and AWS Managed Microsoft Active Directory.
-* Verified domain name resolution successfully with `nslookup` and tested simulated pings between AWS and the On-Premises environment.
+* Verified domain name resolution successfully with nslookup and tested simulated pings between AWS and the On-Premises environment.
 * Understood the working principles of VPC Peering Connection, including privacy, high performance and the non-transitive routing limitation.
 * Created a VPC Peering connection between two different VPCs, configured bidirectional Route Tables and applied a Network ACL to tighten access by IP range.
 * Successfully enabled the Cross-Peer DNS resolution feature, allowing domain names to be resolved to internal Private IPs through the Peering Connection.
-* Became proficient in automating with CloudFormation and thoroughly cleaned up all lab resources after practice to avoid incurring costs.
+* Became proficient in automating with CloudFormation.

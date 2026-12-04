@@ -15,7 +15,6 @@ pre: " <b> 1.5. </b> "
 * Learn about, deploy and manage enterprise file systems with Amazon FSx.
 * Research Disaster Recovery strategies and practice data backup and recovery with AWS Backup.
 * Practice the advanced S3 features and content delivery via Amazon CloudFront.
-* Consolidate the knowledge and finalize the Week 5 worklog report.
 
 ### Tasks to be carried out this week
 

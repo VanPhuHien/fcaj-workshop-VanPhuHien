@@ -34,7 +34,7 @@ pre: " <b> 1.1. </b> "
 * Làm quen với AWS Management Console, AWS CLI, AWS SDK và phân biệt Root User với IAM User.
 * Biết thêm về VS Code, Snagit, Draw.io, Hugo và Markdown phục vụ việc xây dựng Workshop, quản lý nội dung và soạn thảo tài liệu.
 * Đã tạo tài khoản AWS và thiết lập xác thực đa yếu tố MFA bằng thiết bị ảo.
-* Thực hành khởi chạy máy chủ ảo Amazon EC2.
+* Thực hành khởi chạy máy chủ ảo Amazon EC2 thành công.
 * Nắm được kiến thức tổng quan về Amazon Bedrock và AWS Shared Responsibility Model.
 * Hiểu các mô hình thanh toán AWS, vai trò của AWS Budgets, Cost Allocation Tags và các cấp độ AWS Support.
 * Biết cách theo dõi mức sử dụng Free Tier, kiểm tra chi phí theo dịch vụ và thiết lập ngân sách cảnh báo qua email.

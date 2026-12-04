@@ -14,7 +14,6 @@ pre: " <b> 1.4. </b> "
 * Practice creating and configuring an S3 Bucket, uploading data, hosting a static website and managing access permissions.
 * Learn how to use Amazon CloudFront to distribute content from S3 and test the caching mechanism.
 * Practice managing object versions, moving data and cross-region replication on Amazon S3.
-* Consolidate the knowledge and finalize the Week 4 worklog report.
 
 ### Tasks to be carried out this week
 
@@ -36,7 +35,7 @@ pre: " <b> 1.4. </b> "
 * Practiced deploying AWS Backup with CloudFormation; configured a Backup Plan and Backup Vault and performed a Test Restore.
 * Learned how to track the restore job status, check the logs on CloudWatch Logs and confirm email notifications.
 * Practiced creating and configuring an S3 Bucket, uploading objects, enabling Versioning, setting up encryption and managing public access permissions.
-* Deployed and tested a static website on Amazon S3 and verified it through the Bucket Endpoint URL.
+* Deployed and tested a static website on Amazon S3 successfully and verified it through the Bucket Endpoint URL.
 * Configured Amazon CloudFront to distribute content from S3; learned how to inspect HTTP response headers and cache status with DevTools.
 * Practiced managing object versions, Delete Marker, moving objects between buckets and configuring Cross-Region Replication.
 * Synthesized knowledge about Compute, Backup, Object Storage and Content Delivery on AWS through the week's learning content and practice.
