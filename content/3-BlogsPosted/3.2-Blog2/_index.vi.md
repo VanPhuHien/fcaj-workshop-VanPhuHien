@@ -1,29 +1,85 @@
 ---
 title: "Blog 2"
-date: 2024-01-01
-weight: 1
+date: 2026-12-16
+weight: 2
 chapter: false
 pre: " <b> 3.2. </b> "
 ---
 
+# XÂY DỰNG CHATBOT CÓ NGỮ CẢNH VỚI AMAZON BEDROCK KNOWLEDGE BASES
 
-# SESSION POLICIES TRONG AMAZON EKS POD IDENTITY
+**Tác giả:** Hien Van (Văn Phú Hiền)  
+**Link bài viết:** [https://web.facebook.com/groups/awsstudygroupfcj/posts/2370335717064720](https://web.facebook.com/groups/awsstudygroupfcj/posts/2370335717064720)
 
-Amazon EKS Pod Identity vừa bổ sung tính năng session policies, cho phép bạn thu hẹp quyền IAM một cách linh hoạt và chính xác cho từng pod mà không cần tạo thêm nhiều IAM roles riêng biệt. Đây là bước tiến quan trọng giúp áp dụng nguyên tắc least privilege hiệu quả hơn trong môi trường Kubernetes quy mô lớn.
+---
 
-Các điểm chính cần nắm:
+Chatbot chỉ trả lời câu hỏi cơ bản thì giá trị khá hạn chế. Để thực sự hữu ích, chatbot cần trả lời dựa trên dữ liệu nội bộ của doanh nghiệp. Trong bài viết này mình sẽ tổng hợp và chia sẻ giải pháp xây dựng chatbot bằng Amazon Bedrock Knowledge Bases.
 
-* Session policy là một IAM policy inline được chỉ định khi tạo hoặc cập nhật Pod Identity association.
-* Quyền hiệu quả = intersection (giao) giữa permissions của IAM role và session policy → session policy chỉ có thể thu hẹp, không thể mở rộng quyền.
-* Giúp tránh tình trạng over-permissioning khi reuse chung một IAM role cho nhiều workloads có nhu cầu khác nhau.
-* Hỗ trợ cả same-account và cross-account (qua IAM role chaining).
-* Giảm đáng kể số lượng IAM roles cần quản lý, tránh chạm giới hạn quota IAM trong cluster lớn.
-* Cấu hình dễ dàng qua AWS Management Console, AWS CLI hoặc AWS SDK khi tạo association giữa Kubernetes ServiceAccount và IAM role.
+## 1. RAG VÀ THÁCH THỨC KHI TỰ XÂY DỰNG
 
-Tính năng này đặc biệt hữu ích khi bạn có nhiều ứng dụng chạy trên cùng một IAM role nhưng cần giới hạn quyền khác nhau (ví dụ: một pod chỉ đọc S3 bucket cụ thể, pod khác chỉ gọi một số API nhất định).
+Retrieval Augmented Generation (RAG) kết hợp LLM với bước truy xuất thông tin từ kho dữ liệu riêng, giúp câu trả lời bám sát dữ liệu thật và giảm hiện tượng “hallucination”. RAG gồm hai luồng:
 
-...Hình ảnh...
+- Nạp dữ liệu: tài liệu được chia thành chunk, chuyển thành embedding và lưu vào vector database.
+- Sinh câu trả lời: câu hỏi được chuyển thành embedding, tìm các chunk giống nhất, ghép vào prompt để LLM trả lời.
 
-...Link...
+Tự xây dựng RAG đòi hỏi quản lý nhiều thành phần (vector database, truy xuất, prompt, mô hình) và phải tự chọn kích thước chunk, tạo embedding... Phần chuẩn bị này có thể mất nhiều tuần.
 
-...Hướng dẫn...
+## 2. AMAZON BEDROCK KNOWLEDGE BASES
+
+Đây là dịch vụ serverless, được quản lý hoàn toàn:
+
+- API StartIngestionJob tự động chia chunk, tạo embedding và ghi vào vector index.
+- API RetrieveAndGenerate truy xuất chunk liên quan và gọi LLM để trả lời.
+- Mọi thông tin truy xuất đều có trích dẫn nguồn (citation).
+- Hỗ trợ bộ nhớ ngắn hạn cho hội thoại qua sessionId.
+
+## 3. KIẾN TRÚC GIẢI PHÁP
+
+Luồng nạp dữ liệu:
+
+1. Tải tài liệu lên Amazon S3.
+2. S3 kích hoạt AWS Lambda để đồng bộ với knowledge base.
+3. Lambda gọi StartIngestionJob. Tài liệu được chia chunk, chuyển thành embedding bằng Amazon Titan và lưu vào Amazon OpenSearch Serverless.
+
+Luồng hỏi đáp:
+
+1. Người dùng nhập câu hỏi trên giao diện React.
+2. Yêu cầu đi qua Amazon API Gateway tới Lambda, gọi RetrieveAndGenerate.
+3. Câu hỏi được chuyển thành vector, tìm chunk tương đồng, ghép vào prompt và gửi tới LLM.
+4. Câu trả lời và trích dẫn được hiển thị cho người dùng.
+
+![Kiến trúc chatbot RAG với Amazon Bedrock Knowledge Bases](/images/3-BlogsPosted/3.2-Blog2/kien-truc-bedrock-knowledge-bases.png)
+
+*Hình 1. Kiến trúc chatbot RAG với Amazon Bedrock Knowledge Bases*
+
+## 4. TRIỂN KHAI
+
+- Bật quyền truy cập mô hình Titan Embeddings G1 - Text và Claude Instant 1.2 trong Bedrock.
+- Cài AWS CLI, AWS CDK, Node.js 20.x và Docker.
+- Clone repo aws-samples/amazon-bedrock-rag, vào thư mục backend, chạy npm install rồi cdk deploy --context allowedip=“x.x.x.x/32”. Ghi lại hai output: APIGatewayUrl và DocsBucketName.
+- Upload thư cổ đông của Amazon vào bucket DocsBucketName.
+- Vào thư mục frontend, chạy npm install và npm run start, nhập API Gateway URL rồi đặt câu hỏi.
+
+![Kết quả lệnh cdk deploy (APIGatewayUrl, DocsBucketName)](/images/3-BlogsPosted/3.2-Blog2/ket-qua-cdk-deploy.jpg)
+
+*Hình 2. Kết quả lệnh cdk deploy (APIGatewayUrl, DocsBucketName)*
+
+## 5. KẾT QUẢ
+
+Ví dụ: hỏi “What is AWS year-over-year revenue in 2022?” chatbot trả lời doanh thu AWS tăng 29%. Nhờ sessionId, chatbot còn hiểu được các câu hỏi nối tiếp như “and, 2021?” mà không cần nhắc lại ngữ cảnh.
+
+Lưu ý: chạy cdk destroy để xóa tài nguyên sau khi thử, tránh phát sinh chi phí.
+
+![Giao diện chatbot trả lời kèm trích dẫn nguồn](/images/3-BlogsPosted/3.2-Blog2/giao-dien-chatbot-tra-loi-kem-trich-dan.jpg)
+
+*Hình 3. Giao diện chatbot trả lời kèm trích dẫn nguồn*
+
+## 6. KẾT LUẬN
+
+Amazon Bedrock Knowledge Bases giúp xây dựng hệ thống RAG serverless mà không phải tự lo chia chunk, embedding hay hạ tầng truy xuất, để nhóm phát triển tập trung vào nghiệp vụ và trải nghiệm người dùng.
+
+## TÀI LIỆU THAM KHẢO
+
+- AWS: Build a contextual chatbot application using Amazon Bedrock Knowledge Bases
+- AWS: Amazon Bedrock Knowledge Bases
+- GitHub: aws-samples/amazon-bedrock-rag
