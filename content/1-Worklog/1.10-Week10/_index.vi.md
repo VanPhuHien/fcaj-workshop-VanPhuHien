@@ -1,57 +1,31 @@
 ---
 title: "Worklog Tuần 10"
-date: 2024-01-01
+date: 2026-12-07
 weight: 10
 chapter: false
 pre: " <b> 1.10. </b> "
 ---
 
+### Mục tiêu tuần 10
 
+* Hỗ trợ nhóm Thiết kế kiểm thử giao diện web như người dùng thật, tiếp nhận phản hồi và tinh chỉnh giao diện, cấu hình.
+* Hoàn thiện lớp bảo mật và giám sát theo thiết kế: WAF (CloudFront và API Gateway), CloudWatch Alarm.
+* Hoàn thiện báo cáo cấu hình trên Hugo, rà soát chéo cùng nhóm Thiết kế về tên dịch vụ, số liệu chi phí và luồng hoạt động.
+* Rà soát chi phí theo dự toán chốt của nhóm (76,50 USD/tháng) và dọn dẹp tài nguyên.
 
-### Mục tiêu tuần 10:
+### Các công việc cần triển khai trong tuần này
 
-* Kết nối, làm quen với các thành viên trong First Cloud AI Journey.
-* Hiểu dịch vụ AWS cơ bản, cách dùng console & CLI.
+| Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu |
+| --- | --- | --- | --- | --- |
+| 2 | - Hỗ trợ nhóm Thiết kế kiểm thử luồng chính trên giao diện web đã triển khai (HTTPS, đăng ký/đăng nhập Cognito, danh sách chủ đề, quyền micro, hội thoại giọng nói); theo dõi CloudWatch Logs để xử lý kịp thời khi có sự cố.<br>- Phối hợp Người 1: nhận thông số Cognito và địa chỉ API, kiểm tra các API đi qua CloudFront. | 07/12/2026 | 07/12/2026 | [Tài liệu tổng quan Workshop AI Speakapp](/vi/2-proposal/) |
+| 3 | - Tiếp nhận phản hồi từ các kịch bản biên của nhóm Thiết kế (bộ đếm maxSeconds, giới hạn 1 phiên mỗi người dùng, bản ghi chữ, lưu bản ghi âm, lịch sử lỗi sai).<br>- Chỉnh sửa giao diện web theo kết quả kiểm tra; build lại và triển khai lại bằng script deploy.ps1, tạo invalidation cho CloudFront. | 08/12/2026 | 08/12/2026 | <https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation_Requests.html> |
+| 4 | - Sau khi nhóm Thiết kế hoàn tất kiểm thử trên giao diện, hoàn thiện lớp bảo mật và giám sát theo thiết kế.<br>- Thêm rule giới hạn tần suất rate-limit-voice-sessions vào Web ACL của CloudFront (20 request mỗi 5 phút cho mỗi IP, trả mã 429).<br>- Tạo Web ACL speakapp-api-waf cho API Gateway (IP reputation list và rate limit) và gắn vào stage prod.<br>- Tạo các alarm speakapp-api-errors, speakapp-worker-errors, speakapp-api-5xx gửi SNS. | 09/12/2026 | 09/12/2026 | <https://docs.aws.amazon.com/waf/latest/developerguide/cloudfront-features.html><br><https://docs.aws.amazon.com/waf/latest/developerguide/waf-rules.html><br><https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html> |
+| 5 | - Tổng hợp báo cáo cấu hình phần DevOps, chuyển sang Hugo markdown và sắp xếp ảnh minh chứng vào thư mục static/images.<br>- Rà soát dự toán chốt của nhóm Thiết kế (76,50 USD/tháng, trong đó Bedrock chiếm phần lớn). | 10/12/2026 | 10/12/2026 | <https://calculator.aws/#/estimate?id=77dce1f3537fc0b300520069348b2ce48b5f00ff> |
+| 6 | - Phối hợp nhóm Thiết kế rà soát chéo: đối chiếu tên dịch vụ, số liệu chi phí và luồng hoạt động giữa Proposal, Workshop Overview và báo cáo cấu hình.<br>- Kiểm thử toàn hệ thống cùng nhóm: đăng nhập, xin phiên thoại, hội thoại, lưu bản ghi chữ và lịch sử lỗi.<br>- Dọn dẹp tài nguyên theo thứ tự phụ thuộc: alarm, CloudFront (distribution, function, OAC), WAF, S3, SQS, SNS và Budgets, IAM roles, access key; chụp ảnh minh chứng từng bước.<br>- Rà soát báo cáo, đối chiếu ảnh minh chứng và hoàn thiện worklog. | 11/12/2026 | 11/12/2026 | [Tài liệu tổng quan Workshop AI Speakapp](/vi/2-proposal/) |
 
-### Các công việc cần triển khai trong tuần này:
-| Thứ | Công việc                                                                                                                                                                                   | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | ----------------------------------------- |
-| 2   | - Làm quen với các thành viên FCAJ <br> - Đọc và lưu ý các nội quy, quy định tại đơn vị thực tập                                                                                             | 11/08/2025   | 11/08/2025      |
-| 3   | - Tìm hiểu AWS và các loại dịch vụ <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                            | 12/08/2025   | 12/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Tạo AWS Free Tier account <br> - Tìm hiểu AWS Console & AWS CLI <br> - **Thực hành:** <br>&emsp; + Tạo AWS account <br>&emsp; + Cài AWS CLI & cấu hình <br> &emsp; + Cách sử dụng AWS CLI | 13/08/2025   | 13/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Tìm hiểu EC2 cơ bản: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - Các cách remote SSH vào EC2 <br> - Tìm hiểu Elastic IP   <br>                  | 14/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Thực hành:** <br>&emsp; + Tạo EC2 instance <br>&emsp; + Kết nối SSH <br>&emsp; + Gắn EBS volume                                                                                         | 15/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
+### Kết quả đạt được tuần 10
 
-
-### Kết quả đạt được tuần 10:
-
-* Hiểu AWS là gì và nắm được các nhóm dịch vụ cơ bản: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
-
-* Đã tạo và cấu hình AWS Free Tier account thành công.
-
-* Làm quen với AWS Management Console và biết cách tìm, truy cập, sử dụng dịch vụ từ giao diện web.
-
-* Cài đặt và cấu hình AWS CLI trên máy tính bao gồm:
-  * Access Key
-  * Secret Key
-  * Region mặc định
-  * ...
-
-* Sử dụng AWS CLI để thực hiện các thao tác cơ bản như:
-
-  * Kiểm tra thông tin tài khoản & cấu hình
-  * Lấy danh sách region
-  * Xem dịch vụ EC2
-  * Tạo và quản lý key pair
-  * Kiểm tra thông tin dịch vụ đang chạy
-  * ...
-
-* Có khả năng kết nối giữa giao diện web và CLI để quản lý tài nguyên AWS song song.
-* ...
-
-
+* Hỗ trợ nhóm Thiết kế kiểm thử thành công luồng chính (đăng nhập, hội thoại giọng nói, giới hạn phiên, lịch sử lỗi sai) trên giao diện đã triển khai; tinh chỉnh và triển khai lại theo phản hồi.
+* Hoàn thiện bảo mật và giám sát theo thiết kế: hai Web ACL (giới hạn tần suất trả mã 429) và 4 alarm (DLQ, lỗi Lambda API, lỗi Lambda Worker, lỗi 5xx của API).
+* Hoàn thiện báo cáo cấu hình DevOps trên Hugo kèm ảnh minh chứng và đồng bộ số liệu với nhóm Thiết kế.
+* Rà soát chi phí theo dự toán chốt (76,50 USD/tháng) và thực hiện quy trình dọn dẹp tài nguyên.
