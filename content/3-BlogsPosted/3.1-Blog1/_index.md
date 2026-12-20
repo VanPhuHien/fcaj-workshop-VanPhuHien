@@ -6,35 +6,35 @@ chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# DYNAMODB SINGLE-TABLE DESIGN | Tư duy NoSQL khác gì RDS? Cách chọn Partition Key, Sort Key và GSI
+# DYNAMODB SINGLE-TABLE DESIGN | How Does NoSQL Thinking Differ from RDS? Choosing Partition Key, Sort Key, and GSI
 
-**Tác giả:** Trần Triều Dương (cùng team)  
-**Link bài viết:** [https://www.facebook.com/groups/awsstudygroupfcj/permalink/2369664573798501](https://www.facebook.com/groups/awsstudygroupfcj/permalink/2369664573798501)
+**Author:** Trần Triều Dương (teammate)  
+**Post link:** [https://www.facebook.com/groups/awsstudygroupfcj/permalink/2369664573798501](https://www.facebook.com/groups/awsstudygroupfcj/permalink/2369664573798501)
 
 ---
 
-## Vấn đề
+## The Problem
 
-Nhiều bạn chuyển từ RDS sang DynamoDB bằng cách “mang nguyên ERD sang”: 3 bảng customers, orders, order_items rồi tự ghép bằng code. Kết quả: xem 1 đơn hàng phải gọi 3 request, thêm tính năng lại phải Scan cả bảng, hóa đơn tăng theo.
+Many people migrate from RDS to DynamoDB by "bringing the exact ERD over": 3 tables (`customers`, `orders`, `order_items`) and then joining them in application code. As a result, viewing 1 order requires 3 requests, adding a new feature forces a full table Scan, and the bill grows accordingly.
 
-Gốc rễ là tư duy. DynamoDB không có JOIN, nó buộc mình quyết định trước “sẽ truy vấn thế nào”, rồi tổ chức dữ liệu để mỗi truy vấn chỉ tốn 1 request.
+The root cause is mindset. DynamoDB does not have JOINs—it forces you to decide upfront "how you will query the data," and then organize the data so that each query only costs 1 request.
 
-## RDS vs DYNAMODB: KHÁC Ở ĐÂU?
+## RDS vs DYNAMODB: WHAT IS THE DIFFERENCE?
 
-- Điểm xuất phát: RDS đi từ ERD, DynamoDB đi từ danh sách access pattern
-- Quan hệ: RDS JOIN lúc đọc, DynamoDB “JOIN” lúc ghi (để các item hay đọc cùng nhau vào cùng một item collection)
-- Truy vấn: SQL tự do, so với chỉ GetItem/Query theo key hoặc index (Scan đắt và chậm)
-- Mở rộng: tăng cấu hình instance, so với tự chia partition (mỗi partition tối đa 10 GB)
-- Chi phí: theo instance, so với theo byte đọc/ghi (1 WCU ghi 1 KB/s, 1 RCU đọc 4 KB/s)
-- Khi yêu cầu đổi: RDS thêm cột/index khá dễ, DynamoDB thường phải đổi key hoặc thêm GSI
+- Starting point: RDS starts from an ERD, while DynamoDB starts from a list of access patterns.
+- Relationships: RDS performs JOINs at read time; DynamoDB "JOINs" at write time (by placing items frequently read together into the same item collection).
+- Querying: Free-form SQL vs. GetItem/Query only by key or index (Scan is expensive and slow).
+- Scaling: Scaling up instance specs vs. automatic partitioning (each partition is up to 10 GB).
+- Pricing: Per instance vs. per bytes read/written (1 WCU writes 1 KB/s, 1 RCU reads 4 KB/s).
+- When requirements change: Adding columns/indexes in RDS is relatively easy; in DynamoDB, you often need to change keys or add a GSI.
 
-Bước đầu tiên không phải vẽ ERD, mà là liệt kê access pattern.
+The first step is not drawing an ERD, but listing your access patterns.
 
-## SINGLE-TABLE: LƯU CÙNG NHAU NHỮNG GÌ ĐƯỢC ĐỌC CÙNG NHAU
+## SINGLE-TABLE: STORE TOGETHER WHAT IS READ TOGETHER
 
-Nhiều loại entity nằm trong một bảng (áp dụng trong phạm vi 1 service, mỗi service nên có bảng riêng).
+Multiple entity types live in a single table (applied within the scope of 1 service; each service should have its own table).
 
-Ví dụ bảng Shop (PK | SK):
+Example Shop table (PK | SK):
 
 | PK | SK |
 | --- | --- |
@@ -43,46 +43,46 @@ Ví dụ bảng Shop (PK | SK):
 | ORDER#o1001 | ITEM#sku-9 |
 | ORDER#o1001 | ITEM#sku-12 |
 
-Xem chi tiết đơn + các dòng hàng (chỗ RDS cần JOIN) chỉ là 1 Query với PK = ORDER#o1001. HEADER luôn đứng trước ITEM# nhờ thứ tự Sort Key.
+Viewing order details + line items (where RDS would need a JOIN) is just 1 Query with `PK = ORDER#o1001`. `HEADER` always comes before `ITEM#` thanks to Sort Key ordering.
 
-## CHỌN PARTITION KEY
+## CHOOSING A PARTITION KEY
 
-- Cardinality cao, truy cập đều. Mỗi partition chịu tối đa 3.000 read unit/s và 1.000 write unit/s
-- Tránh PK ít giá trị như status, country, date vì mọi request đổ vào vài key nóng
-- Dùng tiền tố entity (CUSTOMER#, ORDER#) để không đụng nhau
-- Một key ghi quá 1.000 lần/giây thì dùng write sharding (hậu tố 0–9). Đổi lại, khi đọc phải Query từng shard rồi gộp kết quả
+- High cardinality and uniform access. Each partition supports up to 3,000 read units/s and 1,000 write units/s.
+- Avoid low-cardinality PKs such as `status`, `country`, or `date`, because all requests will hit a few hot keys.
+- Use entity prefixes (`CUSTOMER#`, `ORDER#`) to avoid collisions.
+- If a single key receives more than 1,000 writes/second, use write sharding (suffixes `0–9`). The trade-off is that reads must Query each shard and merge the results.
 
-## CHỌN SORT KEY
+## CHOOSING A SORT KEY
 
-- Thiết kế phân cấp, ví dụ ORDER#<createdAt>#<orderId>, để dùng begins_with, between và lấy mới nhất trước (ScanIndexForward=false)
-- Dùng ISO 8601 (UTC) hoặc ULID để sắp theo thời gian
-- Đừng thay thiết kế key bằng FilterExpression: nó lọc sau khi đã đọc nên vẫn tính tiền
-- Giới hạn: PK ≤ 2.048 byte, SK ≤ 1.024 byte, item ≤ 400 KB
+- Use hierarchical design, e.g., `ORDER#<createdAt>#<orderId>`, so you can use `begins_with`, `between`, and retrieve the latest items first (`ScanIndexForward=false`).
+- Use ISO 8601 (UTC) or ULID for chronological sorting.
+- Do not replace key design with `FilterExpression`: it filters after reading, so you still pay for the read capacity.
+- Limits: PK ≤ 2,048 bytes, SK ≤ 1,024 bytes, item ≤ 400 KB.
 
 ## GSI (GLOBAL SECONDARY INDEX)
 
-Ví dụ trong bài:
+Examples in the post:
 
-- GSI1: đơn của một khách (mới nhất trước) và tra khách theo email, dùng chung 1 index (GSI overloading)
-- GSI2 (sparse): chỉ chứa đơn đang mở. Đơn hoàn tất thì REMOVE thuộc tính key, đơn tự rời index. Dùng OPEN#0..3 để chia shard
+- GSI1: Orders of a customer (latest first) and looking up a customer by email, sharing 1 index (GSI overloading).
+- GSI2 (sparse): Contains only open orders. When an order is completed, `REMOVE` the key attribute so the order automatically leaves the index. Use `OPEN#0..3` for sharding.
 
-Cần nhớ:
+Keep in mind:
 
-- GSI chỉ eventually consistent và chỉ đọc được phần đã project
-- Mỗi lần ghi có thuộc tính của GSI đều tốn thêm write capacity, nên chỉ tạo khi có access pattern thật (mặc định tối đa 20 GSI/bảng)
-- GSI không đảm bảo unique. Muốn email không trùng cần item khóa riêng + ConditionExpression
-- Từ 11/2025, GSI hỗ trợ multi-attribute key: tối đa 4 thuộc tính cho PK và 4 cho SK, khỏi ghép chuỗi thủ công, không tính phí thêm (bảng gốc vẫn 1 PK + 1 SK)
-- LSI phải khai báo lúc tạo bảng và giới hạn item collection 10 GB, nên mình ưu tiên GSI
+- GSI is only eventually consistent and can only read projected attributes.
+- Every write that includes GSI attributes consumes additional write capacity, so only create a GSI when you have a real access pattern (default limit: 20 GSIs/table).
+- GSI does not enforce uniqueness. To keep emails unique, use a separate lock item + `ConditionExpression`.
+- Since November 2025, GSIs support multi-attribute keys: up to 4 attributes for PK and 4 for SK, eliminating manual string concatenation at no extra cost (the base table still has 1 PK + 1 SK).
+- LSIs must be declared at table creation and limit each item collection to 10 GB, so I prefer GSIs.
 
-![Kiến trúc ứng dụng đặt hàng serverless với DynamoDB Single-Table](/images/3-BlogsPosted/3.1-Blog1/kien-truc-dynamodb-single-table.jpeg)
+![Serverless order application architecture with DynamoDB Single-Table](/images/3-BlogsPosted/3.1-Blog1/kien-truc-dynamodb-single-table.jpeg)
 
-*Hình 1. Kiến trúc ứng dụng đặt hàng serverless với DynamoDB Single-Table*
+*Figure 1. Serverless order application architecture with DynamoDB Single-Table*
 
-## KẾT LUẬN
+## CONCLUSION
 
-Single-table không phải mục tiêu, mà là hệ quả của việc thiết kế theo truy vấn: gom cái gì đọc cùng nhau, chọn PK để tải phân tán đều, dùng SK để một Query lấy đúng phần cần, thêm GSI cho các cách truy cập còn lại. Nếu bảng DynamoDB của bạn đang giống hệt ERD cũ, hãy thử bắt đầu lại từ danh sách access pattern.
+Single-table is not the goal itself, but the result of query-driven design: group what is read together, choose PK to distribute load evenly, use SK so a single Query fetches exactly what you need, and add GSIs for the remaining access patterns. If your DynamoDB table looks identical to your old ERD, try starting over from your access pattern list.
 
-## TÀI LIỆU THAM KHẢO
+## REFERENCES
 
 - Data Modeling foundations in DynamoDB
 - Best practices for designing and using partition keys effectively in DynamoDB

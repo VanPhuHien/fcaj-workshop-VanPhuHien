@@ -6,140 +6,140 @@ chapter: false
 pre: " <b> 3.3. </b> "
 ---
 
-# Không chỉ dừng lại ở Retry: Xây dựng Self-Healing Data Reconciliation Pipeline cho hệ thống AWS Serverless
+# Beyond Retry: Building a Self-Healing Data Reconciliation Pipeline for AWS Serverless Systems
 
-**Tác giả:** Tấn Thành (Nguyễn Tấn Thành - cùng team)  
-**Link bài viết:** [https://www.facebook.com/groups/awsstudygroupfcj/permalink/2371631426935149](https://www.facebook.com/groups/awsstudygroupfcj/permalink/2371631426935149)
+**Author:** Tấn Thành (Nguyễn Tấn Thành - teammate)  
+**Post link:** [https://www.facebook.com/groups/awsstudygroupfcj/permalink/2371631426935149](https://www.facebook.com/groups/awsstudygroupfcj/permalink/2371631426935149)
 
 ---
 
-File audio rõ ràng đã upload thành công lên Amazon S3, nhưng tại sao ứng dụng vẫn kẹt mãi ở trạng thái "đang xử lý"?
+The audio file was clearly uploaded to Amazon S3 successfully, so why is the application still stuck in the "processing" state?
 
-Đây là một tình huống có thể xảy ra trong các hệ thống Serverless sử dụng nhiều dịch vụ AWS. Một thao tác có thể thành công ở dịch vụ này nhưng thất bại ở dịch vụ khác, khiến trạng thái dữ liệu giữa các thành phần không còn đồng nhất.
+This is a situation that can happen in Serverless systems using multiple AWS services. An operation may succeed in one service but fail in another, leaving the data state inconsistent across components.
 
-Ví dụ, ứng dụng cho phép người dùng tải file audio lên Amazon S3, trong khi thông tin session và trạng thái xử lý được lưu trong Amazon DynamoDB. Sau khi file được upload thành công, một AWS Lambda function chịu trách nhiệm cập nhật trạng thái session trong DynamoDB lại gặp lỗi.
+For example, an application allows users to upload audio files to Amazon S3, while session information and processing status are stored in Amazon DynamoDB. After the file is successfully uploaded, an AWS Lambda function responsible for updating the session status in DynamoDB fails.
 
-Hệ thống có thể retry thông qua Amazon SQS, nhưng nếu các lần thử đều thất bại, message cuối cùng sẽ được chuyển vào Dead-Letter Queue (DLQ). Khi đó, file vẫn tồn tại trên S3 nhưng metadata trong DynamoDB chưa được cập nhật.
+The system can retry via Amazon SQS, but if all attempts fail, the message is eventually moved to a Dead-Letter Queue (DLQ). At that point, the file still exists in S3, while the metadata in DynamoDB has not been updated.
 
-Retry có thể giúp xử lý lỗi tạm thời, nhưng liệu nó có đủ để đảm bảo dữ liệu giữa nhiều dịch vụ luôn nhất quán?
+Retry can help handle transient errors, but is it enough to guarantee that data across multiple services always stays consistent?
 
-Kiến trúc Self-Healing Data Reconciliation Pipeline nhằm phát hiện, phân loại và khôi phục các trạng thái dữ liệu không nhất quán trong ứng dụng Serverless trên AWS.
+The Self-Healing Data Reconciliation Pipeline architecture is designed to detect, classify, and recover inconsistent data states in Serverless applications on AWS.
 
-## Vì sao Retry chưa đủ?
+## Why Is Retry Not Enough?
 
-Trong kiến trúc Event-Driven, các dịch vụ thường giao tiếp thông qua event hoặc message thay vì thực hiện toàn bộ thao tác trong một transaction duy nhất. Mặc dù nó mang lại khả năng mở rộng và giảm sự phụ thuộc giữa các thành phần, nhưng cũng tạo ra một số tình huống cần lưu ý.
+In an Event-Driven architecture, services typically communicate through events or messages rather than executing all operations within a single transaction. While this provides scalability and loose coupling between components, it also introduces scenarios that need careful handling.
 
-### Kịch bản lỗi
+### Failure Scenario
 
-1. Người dùng upload file audio lên Amazon S3 thành công.
-2. S3 phát sinh event thông báo có object mới.
-3. Lambda nhận event và thực hiện cập nhật metadata trong DynamoDB.
-4. Lambda gặp lỗi khi cập nhật DynamoDB.
-5. SQS thực hiện retry message theo cấu hình.
-6. Sau khi vượt quá số lần nhận được phép, message được chuyển vào DLQ.
+1. The user successfully uploads an audio file to Amazon S3.
+2. S3 emits an event notifying that a new object was created.
+3. Lambda receives the event and attempts to update metadata in DynamoDB.
+4. Lambda encounters an error when updating DynamoDB.
+5. SQS retries the message according to its configuration.
+6. After exceeding the maximum receive count, the message is moved to the DLQ.
 
-Kết quả:
+Result:
 
-- Amazon S3: File audio vẫn tồn tại.
-- Amazon DynamoDB: Session vẫn mang trạng thái UPLOADING.
-- Ứng dụng: Hiển thị trạng thái không phản ánh đúng tình trạng thực tế.
+- Amazon S3: The audio file still exists.
+- Amazon DynamoDB: The session still has the `UPLOADING` status.
+- Application: Displays a status that does not reflect the actual state.
 
-Vấn đề nằm ở chỗ Retry chủ yếu giải quyết việc thực thi lại một thao tác thất bại. Nó không tự động kiểm tra và sửa chữa những dữ liệu đã bị sai lệch giữa các dịch vụ. Vì vậy, hệ thống cần thêm một cơ chế **Data Reconciliation**.
+The issue is that Retry mainly handles re-executing a failed operation. It does not automatically inspect and repair data that has already drifted out of sync between services. Therefore, the system needs an additional **Data Reconciliation** mechanism.
 
-## Kiến trúc giải pháp
+## Solution Architecture
 
-- **Amazon S3** lưu trữ file audio
-- **Amazon DynamoDB** lưu metadata và trạng thái session
-- **Amazon EventBridge** tiếp nhận và định tuyến sự kiện
-- **Amazon SQS** + **DLQ** buffer message, retry và cô lập message thất bại
-- **AWS Lambda** xử lý event, phát hiện sai lệch và khôi phục dữ liệu
-- **EventBridge Scheduler** kích hoạt reconciliation định kỳ
-- **Amazon CloudWatch** theo dõi log, metrics và cảnh báo
-- **S3 Inventory** cung cấp danh sách object phục vụ audit
-- **AWS Glue** xử lý và chuẩn hóa dữ liệu đối soát
-- **Amazon Athena** truy vấn dữ liệu phục vụ phân tích
+- **Amazon S3** stores audio files
+- **Amazon DynamoDB** stores metadata and session states
+- **Amazon EventBridge** receives and routes events
+- **Amazon SQS** + **DLQ** buffers messages, retries, and isolates failed messages
+- **AWS Lambda** processes events, detects discrepancies, and recovers data
+- **EventBridge Scheduler** triggers reconciliation periodically
+- **Amazon CloudWatch** monitors logs, metrics, and alarms
+- **S3 Inventory** provides object listings for auditing
+- **AWS Glue** processes and normalizes reconciliation data
+- **Amazon Athena** queries data for analysis
 
-![Sơ đồ kiến trúc Self-Healing Data Reconciliation Pipeline](/images/3-BlogsPosted/3.3-Blog3/kien-truc-self-healing-reconciliation.jpeg)
+![Self-Healing Data Reconciliation Pipeline architecture diagram](/images/3-BlogsPosted/3.3-Blog3/kien-truc-self-healing-reconciliation.jpeg)
 
-*Hình 1. Sơ đồ kiến trúc Self-Healing Data Reconciliation Pipeline*
+*Figure 1. Self-Healing Data Reconciliation Pipeline architecture diagram*
 
-Quy trình reconciliation được chia thành bốn bước.
+The reconciliation workflow is divided into four steps.
 
-### 1. Detection - Phát hiện dữ liệu sai lệch
+### 1. Detection – Detecting Data Discrepancies
 
-Một Lambda function được kích hoạt định kỳ thông qua EventBridge Scheduler.
+A Lambda function is triggered periodically via EventBridge Scheduler.
 
-Function thực hiện:
+The function performs:
 
-- Truy vấn DynamoDB để tìm những session có trạng thái UPLOADING trong thời gian dài hơn ngưỡng quy định.
-- Sử dụng DynamoDB GSI để tìm các bản ghi ứng viên.
-- Đọc lại dữ liệu từ bảng chính để xác minh trạng thái hiện tại.
-- Sử dụng Amazon S3 HeadObject để kiểm tra sự tồn tại của object tương ứng.
+- Querying DynamoDB to find sessions that have been in the `UPLOADING` state longer than a defined threshold.
+- Using a DynamoDB GSI to find candidate records.
+- Reading back from the base table to verify the current state.
+- Using Amazon S3 `HeadObject` to check whether the corresponding object exists.
 
-Lưu ý: GSI của DynamoDB hỗ trợ eventual consistency, do đó kết quả truy vấn chỉ nên dùng để xác định các bản ghi cần kiểm tra. Trước khi khôi phục, cần xác minh lại dữ liệu từ bảng chính.
+Note: DynamoDB GSIs use eventual consistency, so query results should only be used to identify candidate records to inspect. Before recovering, always verify the data from the base table.
 
-### 2. Classification – Phân loại sai lệch
+### 2. Classification – Classifying Discrepancies
 
-Sau khi kiểm tra, hệ thống có thể phân loại các tình huống:
+After checking, the system can classify the discrepancies into scenarios:
 
-- S3 có object tồn tại, nhưng DynamoDB session vẫn ở trạng thái UPLOADING.
-- S3 không tồn tại object, nhưng DynamoDB metadata vẫn ghi nhận object.
-- S3 có object tồn tại, nhưng DynamoDB không tìm thấy metadata tương ứng.
+- The object exists in S3, but the DynamoDB session is still in `UPLOADING` state.
+- The object does not exist in S3, but DynamoDB metadata still records the object.
+- The object exists in S3, but no corresponding metadata is found in DynamoDB.
 
-Việc phân loại giúp hệ thống lựa chọn phương án xử lý phù hợp thay vì áp dụng một hành động khôi phục cho tất cả trường hợp.
+Classification allows the system to choose the appropriate remediation strategy instead of applying a single recovery action to every case.
 
-### 3. Recovery – Khôi phục dữ liệu
+### 3. Recovery – Recovering Data
 
-Các bản ghi được xác định có sai lệch sẽ được gửi vào Recovery Queue.
+Records identified with discrepancies are sent to the Recovery Queue.
 
-Recovery Worker (Lambda) tiếp nhận message và thực hiện:
+The Recovery Worker (Lambda) consumes the message and performs:
 
-- Đọc lại trạng thái hiện tại của session.
-- Kiểm tra sự tồn tại của object trên S3.
-- Xác định hành động khôi phục phù hợp.
-- Cập nhật DynamoDB bằng Conditional Write.
+- Re-reading the current state of the session.
+- Checking the existence of the object on S3.
+- Determining the appropriate recovery action.
+- Updating DynamoDB using a Conditional Write.
 
-Khi object vẫn tồn tại nhưng metadata chưa được cập nhật, worker có thể chuyển trạng thái session sang trạng thái phù hợp với quy trình xử lý tiếp theo. Việc sử dụng ConditionExpression giúp hạn chế ghi đè dữ liệu nếu trạng thái đã thay đổi sau khi reconciliation phát hiện sai lệch.
+When the object still exists but metadata has not been updated, the worker can transition the session to the appropriate state for the next processing step. Using `ConditionExpression` helps prevent overwriting data if the state has already changed after reconciliation detected the discrepancy.
 
-### 4. Chống xử lý trùng lặp & Xử lý ngoại lệ
+### 4. Idempotency & Exception Handling
 
-Một vấn đề quan trọng trong hệ thống phân tán là cùng một message có thể được xử lý nhiều lần. Vì vậy, Recovery Worker cần đảm bảo tính Idempotency:
+A critical challenge in distributed systems is that the same message may be processed multiple times. Therefore, the Recovery Worker must ensure Idempotency:
 
-- Xác minh trạng thái trước khi thực hiện cập nhật.
-- Chỉ thực hiện hành động khi điều kiện phù hợp.
-- Tránh tạo ra tác động phụ khi nhận lại cùng một message.
-- Đưa các trường hợp không thể tự động xử lý vào DLQ hoặc quy trình kiểm tra thủ công.
+- Verify the state before performing an update.
+- Only execute the action when conditions match.
+- Avoid side effects when receiving the same message again.
+- Route cases that cannot be automatically resolved to a DLQ or manual review process.
 
-Ngoài ra, cần thiết lập Grace Period để tránh reconciliation quá sớm khi luồng xử lý ban đầu vẫn đang diễn ra.
+Additionally, a Grace Period should be configured to avoid running reconciliation too early while the initial processing flow is still in progress.
 
-Ngoài việc phát hiện sai lệch theo lịch, hệ thống có thể mở rộng khả năng audit dữ liệu theo lô. Các thành phần đề xuất:
+Beyond scheduled discrepancy detection, the system can extend its capabilities to batch data auditing. Proposed components:
 
-- Amazon S3 Inventory tạo báo cáo định kỳ về các object trong S3.
-- Amazon DynamoDB Export to S3 xuất dữ liệu DynamoDB sang S3 để phục vụ phân tích. Tính năng này yêu cầu DynamoDB Point-in-Time Recovery (PITR).
-- AWS Glue Catalog và xử lý dữ liệu từ các nguồn export.
-- Amazon Athena truy vấn dữ liệu để tìm kiếm các bản ghi không nhất quán.
+- Amazon S3 Inventory generates periodic reports of objects in S3.
+- Amazon DynamoDB Export to S3 exports DynamoDB data to S3 for analysis. This feature requires DynamoDB Point-in-Time Recovery (PITR).
+- AWS Glue catalogs and processes data from the exported sources.
+- Amazon Athena queries the data to find inconsistent records.
 
-Luồng xử lý:
+Processing flow:
 
 S3 Inventory + DynamoDB Export → S3 → AWS Glue → Amazon Athena
 
-Ví dụ, có thể thực hiện các truy vấn nhằm tìm:
+For example, you can run queries to find:
 
-- Object tồn tại trên S3 nhưng không có metadata tương ứng.
-- Metadata ghi nhận object nhưng không tìm thấy object trên S3.
-- Những session có trạng thái không thay đổi trong thời gian dài.
+- Objects that exist in S3 without corresponding metadata.
+- Metadata referencing an object that cannot be found in S3.
+- Sessions whose status has remained unchanged for a long time.
 
-**Điểm cần phân biệt:** S3 Inventory phục vụ audit định kỳ, không phải cơ chế phát hiện realtime. Vì vậy, nó bổ sung cho reconciliation workflow chứ không thay thế Event-Driven Processing.
+**Key distinction:** S3 Inventory serves periodic auditing, not real-time detection. Therefore, it complements the reconciliation workflow rather than replacing Event-Driven Processing.
 
-## KẾT LUẬN
+## CONCLUSION
 
-Qua việc thiết kế kiến trúc này, có thể rút ra ba điểm quan trọng:
+From designing this architecture, three key takeaways stand out:
 
-1. Retry giúp thực hiện lại thao tác thất bại, nhưng không đảm bảo dữ liệu giữa nhiều dịch vụ luôn nhất quán.
-2. Trong hệ thống Event-Driven, duplicate events và duplicate messages là những tình huống cần được tính đến. Các thao tác xử lý cần được thiết kế để có thể thực hiện lặp lại an toàn.
-3. Event-driven processing giúp phản ứng nhanh với sự kiện, trong khi reconciliation giúp kiểm tra và phát hiện những sai lệch mà luồng xử lý thông thường có thể bỏ sót.
+1. Retry helps re-run failed operations, but it does not guarantee data consistency across multiple services.
+2. In Event-Driven systems, duplicate events and duplicate messages are scenarios that must be accounted for. Processing operations must be designed to be safely repeatable.
+3. Event-driven processing enables fast reactions to events, while reconciliation checks and catches discrepancies that normal processing flows might miss.
 
-## TÀI LIỆU THAM KHẢO
+## REFERENCES
 
 - Amazon S3 Event Notifications
 - Using Lambda with Amazon SQS

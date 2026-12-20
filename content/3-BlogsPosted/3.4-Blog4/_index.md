@@ -6,106 +6,106 @@ chapter: false
 pre: " <b> 3.4. </b> "
 ---
 
-# AWS Continuum - Khi AI tham gia bảo mật code
+# AWS Continuum - When AI Joins Code Security
 
-**Tác giả:** Khánh Duy (Võ Lê Khánh Duy - cùng team)  
-**Link bài viết:** [https://www.facebook.com/share/p/1EDBABYSQi/](https://www.facebook.com/share/p/1EDBABYSQi/)
+**Author:** Khánh Duy (Võ Lê Khánh Duy - teammate)  
+**Post link:** [https://www.facebook.com/share/p/1EDBABYSQi/](https://www.facebook.com/share/p/1EDBABYSQi/)
 
 ---
 
-Trong thời đại phát triển của AI Coding Agent, tốc độ phát triển phần mềm đang ngày càng tăng vọt. Tuy nhiên, ở chiều ngược lại, AI cũng giúp kẻ tấn công tìm kiếm và khai thác lỗ hổng nhanh hơn. Vậy, làm thế nào để tốc độ bảo mật theo kịp tốc độ phát triển phần mềm?
+In the era of AI Coding Agents, software development speed is skyrocketing. However, on the flip side, AI also helps attackers discover and exploit vulnerabilities faster. So how can security keep pace with the speed of software development?
 
-AWS Continuum là một trong những câu trả lời của AWS cho bài toán này.
+AWS Continuum is one of AWS's answers to this challenge.
 
-## AWS Continuum là gì?
+## What Is AWS Continuum?
 
-AWS Continuum là dịch vụ bảo mật tự động, ứng dụng AI để phát hiện, ưu tiên, xác thực và khắc phục các rủi ro bảo mật xuyên suốt vòng đời phần mềm, từ quá trình phát triển đến môi trường vận hành.
+AWS Continuum is an automated, AI-powered security service that discovers, prioritizes, validates, and remediates security risks across the entire software lifecycle, from development through production operations.
 
-Thay vì chỉ phát hiện lỗ hổng rồi gửi cảnh báo, Continuum hướng tới một quy trình bảo mật khép kín:
+Instead of merely detecting vulnerabilities and sending alerts, Continuum aims for a closed-loop security workflow:
 
 **Discover -> Prioritize -> Validate -> Remediate**
 
-Điểm đáng chú ý là các hoạt động này được thực hiện dựa trên ngữ cảnh thực tế của hệ thống và trong phạm vi kiểm soát do doanh nghiệp thiết lập.
+Notably, these activities are carried out based on the actual context of the system and within guardrails defined by the enterprise.
 
-## AWS Continuum có những khả năng gì?
+## What Capabilities Does AWS Continuum Offer?
 
 ### 1. Continuum for Code Vulnerabilities
 
-Không đơn thuần là một công cụ quét mã nguồn, Continuum xây dựng Context Graph để kết nối mã nguồn với tài nguyên AWS, network paths, identity chains, dependencies, ngữ cảnh môi trường thực thi.
+More than just a source code scanner, Continuum builds a Context Graph to connect source code with AWS resources, network paths, identity chains, dependencies, and runtime environment context.
 
-Dựa trên đó, dịch vụ có thể:
+Based on this, the service can:
 
-- Phát hiện lỗ hổng trong mã nguồn.
-- Xác minh khả năng khai thác trong môi trường sandbox cô lập.
-- Đánh giá phạm vi và mức độ ảnh hưởng đến doanh nghiệp.
-- Ưu tiên những lỗ hổng thực sự cần xử lý.
-- Đề xuất bản vá thông qua Pull Request để Developer xem xét.
+- Detect vulnerabilities in source code.
+- Validate exploitability in an isolated sandbox environment.
+- Assess blast radius and business impact.
+- Prioritize vulnerabilities that actually need to be addressed.
+- Propose patches via Pull Requests for developers to review.
 
-AWS cũng sử dụng nhiều Frontier AI Model chuyên về an ninh mạng và lựa chọn model phù hợp với từng nhiệm vụ, thay vì yêu cầu khách hàng tự xây dựng và quản lý hệ thống AI riêng.
+AWS also uses multiple Frontier AI Models specialized in cybersecurity and selects the right model for each task, rather than requiring customers to build and manage their own AI systems.
 
 ### 2. Continuum for Penetration Testing
 
-Dịch vụ sử dụng các AI Agent chuyên biệt để thực hiện kiểm thử xâm nhập theo yêu cầu, phân tích ngữ cảnh ứng dụng và xây dựng các kịch bản tấn công nhiều bước.
+The service uses specialized AI Agents to perform on-demand penetration testing, analyze application context, and construct multi-step attack scenarios.
 
-Phạm vi kiểm thử không chỉ giới hạn ở OWASP Top 10 mà còn bao gồm những lỗ hổng liên quan đến business logic.
+Testing scope is not limited to OWASP Top 10, but also includes vulnerabilities related to business logic.
 
-Kết quả sẽ cung cấp bằng chứng về khả năng khai thác, hướng dẫn tái hiện, đánh giá tác động và đề xuất khắc phục.
+Results provide proof of exploitability, reproduction steps, impact assessment, and remediation recommendations.
 
-Một điểm khá thú vị là ứng dụng được kiểm thử không nhất thiết phải chạy trên AWS. Dịch vụ hỗ trợ cả môi trường on-premises, hybrid cloud và multicloud.
+Interestingly, the application under test does not necessarily have to run on AWS. The service supports on-premises, hybrid cloud, and multicloud environments.
 
-![Kiến trúc Pipeline gate: kiểm thử xâm nhập theo phạm vi thay đổi](/images/3-BlogsPosted/3.4-Blog4/pipeline-gate-penetration-testing.jpeg)
+![Pipeline gate architecture: change-scoped penetration testing](/images/3-BlogsPosted/3.4-Blog4/pipeline-gate-penetration-testing.jpeg)
 
-*Hình 1. Kiến trúc Pipeline gate: kiểm thử xâm nhập theo phạm vi thay đổi*
+*Figure 1. Pipeline gate architecture: change-scoped penetration testing*
 
 ### 3. Continuum for Software Supply Chain
 
-Tập trung bảo vệ chuỗi cung ứng phần mềm bằng cách kiểm tra và ngăn chặn các package mã nguồn mở độc hại hoặc chứa lỗ hổng đã được biết là đang bị khai thác trước khi chúng được cài đặt.
+Focuses on protecting the software supply chain by inspecting and blocking malicious open-source packages or packages with known actively exploited vulnerabilities before they are installed.
 
-AWS cũng cung cấp các runtime container image đã được vá những lỗ hổng có mức độ nghiêm trọng cao và rất cao.
+AWS also provides runtime container images patched for high and critical vulnerabilities.
 
-Tính năng này đặc biệt đáng quan tâm khi AI Coding Agent ngày càng tham gia vào quá trình lựa chọn và cài đặt dependencies.
+This capability is especially relevant as AI Coding Agents increasingly participate in selecting and installing dependencies.
 
 ### 4. Continuum for Agents
 
-Giúp doanh nghiệp phát hiện các AI Agent đang hoạt động trên AWS, Microsoft Azure và Google Cloud, bao gồm cả những Shadow Agent chưa được đăng ký hoặc quản lý chính thức.
+Helps enterprises discover AI Agents running across AWS, Microsoft Azure, and Google Cloud, including Shadow Agents that have not been formally registered or managed.
 
-Các Agent được phát hiện trên Amazon EKS có thể được đưa vào AWS Agent Registry để quản lý tập trung.
+Agents discovered on Amazon EKS can be brought into the AWS Agent Registry for centralized management.
 
-Khi doanh nghiệp triển khai ngày càng nhiều AI Agent, việc biết mình đang có bao nhiêu Agent và chúng thuộc quyền quản lý của ai sẽ trở thành một phần quan trọng của chính sách AI Governance.
+As enterprises deploy more and more AI Agents, knowing how many Agents exist and who owns them becomes a crucial part of AI Governance policy.
 
 ### 5. Continuum for Threats
 
-Tập trung vào phát hiện, điều tra và ứng phó với các mối đe dọa đang diễn ra.
+Focuses on detecting, investigating, and responding to active threats.
 
-Continuum kết hợp dữ liệu từ Amazon GuardDuty, telemetry của doanh nghiệp và thông tin tình báo mối đe dọa của Amazon để xây dựng bức tranh tổng thể về cuộc tấn công.
+Continuum combines data from Amazon GuardDuty, enterprise telemetry, and Amazon threat intelligence to build a comprehensive picture of an attack.
 
-Các hành động ứng phó ban đầu cần sự phê duyệt của con người. Doanh nghiệp có thể quyết định mức độ tự động hóa phù hợp với chính sách bảo mật của mình.
+Initial response actions require human approval. Enterprises can decide the level of automation that fits their security policies.
 
-## Điều gì khiến AWS Continuum trở nên khác biệt?
+## What Makes AWS Continuum Different?
 
-Hãy hình dung hệ thống Security Scanner của bạn phát hiện hai lỗ hổng:
+Imagine your Security Scanner detects two vulnerabilities:
 
-- Lỗ hổng A có mức độ nghiêm trọng Critical nhưng nằm trong một ứng dụng thử nghiệm, không có đường truy cập từ bên ngoài.
-- Lỗ hổng B có mức độ Medium nhưng có khả năng tạo thành chuỗi tấn công dẫn đến hệ thống thanh toán hoặc dữ liệu khách hàng.
+- Vulnerability A has Critical severity, but resides in an experimental app with no external access path.
+- Vulnerability B has Medium severity, but can be chained into an attack path leading to the payment system or customer data.
 
-Nếu chỉ nhìn vào điểm severity, đội Security có thể ưu tiên lỗ hổng A.
+Looking only at severity scores, the Security team might prioritize Vulnerability A.
 
-Nhưng nếu xét đến khả năng khai thác, network path, quyền truy cập và tác động thực tế đến doanh nghiệp, lỗ hổng B cần được xử lý trước.
+However, considering exploitability, network paths, access permissions, and real business impact, Vulnerability B needs to be addressed first.
 
-Đó là hướng tiếp cận mà AWS Continuum đang theo đuổi: chuyển từ quản lý danh sách lỗ hổng sang quản lý rủi ro thực tế.
+That is the approach AWS Continuum pursues: shifting from managing a list of vulnerabilities to managing real-world risk.
 
-## Chi phí sử dụng AWS Continuum
+## AWS Continuum Pricing
 
-AWS áp dụng mô hình Pay-as-you-go, không yêu cầu chi phí trả trước hay cam kết tối thiểu.
+AWS applies a Pay-as-you-go model with no upfront fees or minimum commitments.
 
-Mức giá tại thời điểm 15/12/2026:
+Pricing as of December 15, 2026:
 
-- Code Vulnerabilities: Phí Context từ 200 USD/tháng cho mỗi 1 triệu dòng code ở 10 triệu dòng mã đầu tiên.
-- Penetration Testing: 50 USD/task-hour.
+- Code Vulnerabilities: Context fee starting at $200/month per 1 million lines of code for the first 10 million lines of code.
+- Penetration Testing: $50/task-hour.
 
-Cần lưu ý rằng task-hour là tổng thời gian xử lý của các nhiệm vụ, không phải thời gian thực tế từ lúc bắt đầu đến khi kết thúc một phiên pentest. Nhiều nhiệm vụ có thể chạy song song, khiến tổng task-hours cao hơn thời gian chờ của người dùng.
+Note that a task-hour is the total processing time of tasks, not the wall-clock time from start to finish of a pentest session. Multiple tasks can run in parallel, making total task-hours higher than the user's waiting time.
 
-## Tài liệu tham khảo
+## References
 
 - [1] AWS Continuum - Overview
 - [2] AWS Continuum - Features
