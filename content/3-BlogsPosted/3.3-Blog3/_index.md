@@ -41,7 +41,7 @@ In an Event-Driven architecture, services typically communicate through events o
 Result:
 
 - Amazon S3: The audio file still exists.
-- Amazon DynamoDB: The session still has the `UPLOADING` status.
+- Amazon DynamoDB: The session still has the UPLOADING status.
 - Application: Displays a status that does not reflect the actual state.
 
 The issue is that Retry mainly handles re-executing a failed operation. It does not automatically inspect and repair data that has already drifted out of sync between services. Therefore, the system needs an additional **Data Reconciliation** mechanism.
@@ -71,10 +71,10 @@ A Lambda function is triggered periodically via EventBridge Scheduler.
 
 The function performs:
 
-- Querying DynamoDB to find sessions that have been in the `UPLOADING` state longer than a defined threshold.
+- Querying DynamoDB to find sessions that have been in the UPLOADING state longer than a defined threshold.
 - Using a DynamoDB GSI to find candidate records.
 - Reading back from the base table to verify the current state.
-- Using Amazon S3 `HeadObject` to check whether the corresponding object exists.
+- Using Amazon S3 HeadObject to check whether the corresponding object exists.
 
 Note: DynamoDB GSIs use eventual consistency, so query results should only be used to identify candidate records to inspect. Before recovering, always verify the data from the base table.
 
@@ -82,7 +82,7 @@ Note: DynamoDB GSIs use eventual consistency, so query results should only be us
 
 After checking, the system can classify the discrepancies into scenarios:
 
-- The object exists in S3, but the DynamoDB session is still in `UPLOADING` state.
+- The object exists in S3, but the DynamoDB session is still in UPLOADING state.
 - The object does not exist in S3, but DynamoDB metadata still records the object.
 - The object exists in S3, but no corresponding metadata is found in DynamoDB.
 
@@ -99,7 +99,7 @@ The Recovery Worker (Lambda) consumes the message and performs:
 - Determining the appropriate recovery action.
 - Updating DynamoDB using a Conditional Write.
 
-When the object still exists but metadata has not been updated, the worker can transition the session to the appropriate state for the next processing step. Using `ConditionExpression` helps prevent overwriting data if the state has already changed after reconciliation detected the discrepancy.
+When the object still exists but metadata has not been updated, the worker can transition the session to the appropriate state for the next processing step. Using ConditionExpression helps prevent overwriting data if the state has already changed after reconciliation detected the discrepancy.
 
 ### 4. Idempotency & Exception Handling
 
@@ -142,10 +142,14 @@ From designing this architecture, three key takeaways stand out:
 ## REFERENCES
 
 - Amazon S3 Event Notifications
+<https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html>
 - Using Lambda with Amazon SQS
+<https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html>
 - DynamoDB Condition Expressions
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html>
 - Amazon EventBridge Scheduler
+<https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html>
 - Amazon S3 Inventory
+<https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html>
 - Exporting DynamoDB table data to S3
-
-#AWS #Serverless #DynamoDB #AmazonS3 #AWSLambda #FCAJ #AWSStudyGroup
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/S3DataExport.HowItWorks.html>

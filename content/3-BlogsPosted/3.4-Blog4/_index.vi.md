@@ -108,7 +108,12 @@ Cần lưu ý rằng task-hour là tổng thời gian xử lý của các nhiệ
 ## Tài liệu tham khảo
 
 - [1] AWS Continuum - Overview
+<https://aws.amazon.com/vi/continuum/>
 - [2] AWS Continuum - Features
+<https://aws.amazon.com/continuum/features/>
 - [3] AWS Continuum - Pricing
+<https://aws.amazon.com/continuum/pricing/>
 - [4] AWS Continuum - FAQs
+<https://aws.amazon.com/continuum/faqs/>
 - [5] AWS Continuum - User Guide
+<https://docs.aws.amazon.com/continuum/latest/userguide/what-is-continuum.html>

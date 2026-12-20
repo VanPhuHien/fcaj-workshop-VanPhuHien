@@ -85,7 +85,12 @@ Single-table không phải mục tiêu, mà là hệ quả của việc thiết 
 ## TÀI LIỆU THAM KHẢO
 
 - Data Modeling foundations in DynamoDB
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/data-modeling-foundations.html>
 - Best practices for designing and using partition keys effectively in DynamoDB
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html>
 - Using Global Secondary Indexes in DynamoDB
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html>
 - Single-table vs. multi-table design in Amazon DynamoDB
+<https://aws.amazon.com/blogs/database/single-table-vs-multi-table-design-in-amazon-dynamodb/>
 - Choosing the Right DynamoDB Partition Key
+<https://aws.amazon.com/blogs/database/choosing-the-right-dynamodb-partition-key/>

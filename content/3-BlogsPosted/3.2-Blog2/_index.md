@@ -28,10 +28,10 @@ Building RAG from scratch requires managing many components (vector database, re
 
 This is a serverless, fully managed service:
 
-- The `StartIngestionJob` API automatically splits documents into chunks, generates embeddings, and writes them to a vector index.
-- The `RetrieveAndGenerate` API retrieves relevant chunks and invokes the LLM to generate an answer.
+- The StartIngestionJob API automatically splits documents into chunks, generates embeddings, and writes them to a vector index.
+- The RetrieveAndGenerate API retrieves relevant chunks and invokes the LLM to generate an answer.
 - Every retrieved piece of information includes source citations.
-- Supports short-term conversational memory via `sessionId`.
+- Supports short-term conversational memory via sessionId.
 
 ## 3. SOLUTION ARCHITECTURE
 
@@ -39,12 +39,12 @@ Data ingestion flow:
 
 1. Upload documents to Amazon S3.
 2. S3 triggers AWS Lambda to sync with the knowledge base.
-3. Lambda calls `StartIngestionJob`. Documents are chunked, converted into embeddings using Amazon Titan, and stored in Amazon OpenSearch Serverless.
+3. Lambda calls StartIngestionJob. Documents are chunked, converted into embeddings using Amazon Titan, and stored in Amazon OpenSearch Serverless.
 
 Q&A flow:
 
 1. The user enters a question in the React UI.
-2. The request goes through Amazon API Gateway to Lambda, which calls `RetrieveAndGenerate`.
+2. The request goes through Amazon API Gateway to Lambda, which calls RetrieveAndGenerate.
 3. The question is converted into a vector, similar chunks are retrieved, combined into the prompt, and sent to the LLM.
 4. The answer and citations are displayed to the user.
 
@@ -56,19 +56,19 @@ Q&A flow:
 
 - Enable model access for Titan Embeddings G1 - Text and Claude Instant 1.2 in Bedrock.
 - Install AWS CLI, AWS CDK, Node.js 20.x, and Docker.
-- Clone the `aws-samples/amazon-bedrock-rag` repo, navigate to the `backend` folder, run `npm install`, then `cdk deploy --context allowedip="x.x.x.x/32"`. Note down the two outputs: `APIGatewayUrl` and `DocsBucketName`.
-- Upload Amazon's shareholder letters to the `DocsBucketName` bucket.
-- Navigate to the `frontend` folder, run `npm install` and `npm run start`, enter the API Gateway URL, and start asking questions.
+- Clone the aws-samples/amazon-bedrock-rag repo, navigate to the backend folder, run npm install, then cdk deploy --context allowedip="x.x.x.x/32". Note down the two outputs: APIGatewayUrl and DocsBucketName.
+- Upload Amazon's shareholder letters to the DocsBucketName bucket.
+- Navigate to the frontend folder, run npm install and npm run start, enter the API Gateway URL, and start asking questions.
 
 ![cdk deploy command output (APIGatewayUrl, DocsBucketName)](/images/3-BlogsPosted/3.2-Blog2/ket-qua-cdk-deploy.jpg)
 
-*Figure 2. `cdk deploy` command output (`APIGatewayUrl`, `DocsBucketName`)*
+*Figure 2. cdk deploy command output (APIGatewayUrl, DocsBucketName)*
 
 ## 5. RESULTS
 
-For example, when asked "What is AWS year-over-year revenue in 2022?", the chatbot answers that AWS revenue grew 29%. Thanks to `sessionId`, the chatbot also understands follow-up questions like "and, 2021?" without needing to repeat the context.
+For example, when asked "What is AWS year-over-year revenue in 2022?", the chatbot answers that AWS revenue grew 29%. Thanks to sessionId, the chatbot also understands follow-up questions like "and, 2021?" without needing to repeat the context.
 
-Note: run `cdk destroy` to delete resources after testing to avoid incurring costs.
+Note: run cdk destroy to delete resources after testing to avoid incurring costs.
 
 ![Chatbot UI displaying answers with source citations](/images/3-BlogsPosted/3.2-Blog2/giao-dien-chatbot-tra-loi-kem-trich-dan.jpg)
 
@@ -81,5 +81,8 @@ Amazon Bedrock Knowledge Bases makes it easy to build a serverless RAG system wi
 ## REFERENCES
 
 - AWS: Build a contextual chatbot application using Amazon Bedrock Knowledge Bases
+<https://aws.amazon.com/blogs/machine-learning/build-a-contextual-chatbot-application-using-knowledge-bases-for-amazon-bedrock/>
 - AWS: Amazon Bedrock Knowledge Bases
+<https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html>
 - GitHub: aws-samples/amazon-bedrock-rag
+<https://github.com/aws-samples/amazon-bedrock-rag>

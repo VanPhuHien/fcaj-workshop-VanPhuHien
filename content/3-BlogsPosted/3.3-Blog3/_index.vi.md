@@ -142,10 +142,15 @@ Qua việc thiết kế kiến trúc này, có thể rút ra ba điểm quan tr�
 ## TÀI LIỆU THAM KHẢO
 
 - Amazon S3 Event Notifications
+<https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html>
 - Using Lambda with Amazon SQS
+<https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html>
 - DynamoDB Condition Expressions
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html>
 - Amazon EventBridge Scheduler
+<https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html>
 - Amazon S3 Inventory
+<https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html>
 - Exporting DynamoDB table data to S3
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/S3DataExport.HowItWorks.html>
 
-#AWS #Serverless #DynamoDB #AmazonS3 #AWSLambda #FCAJ #AWSStudyGroup

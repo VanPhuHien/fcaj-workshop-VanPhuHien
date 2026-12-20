@@ -81,5 +81,8 @@ Amazon Bedrock Knowledge Bases giúp xây dựng hệ thống RAG serverless mà
 ## TÀI LIỆU THAM KHẢO
 
 - AWS: Build a contextual chatbot application using Amazon Bedrock Knowledge Bases
+<https://aws.amazon.com/blogs/machine-learning/build-a-contextual-chatbot-application-using-knowledge-bases-for-amazon-bedrock/>
 - AWS: Amazon Bedrock Knowledge Bases
+<https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html>
 - GitHub: aws-samples/amazon-bedrock-rag
+<https://github.com/aws-samples/amazon-bedrock-rag>
