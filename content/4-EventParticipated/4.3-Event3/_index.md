@@ -327,6 +327,6 @@ Attending **Cloud Mastery** gave me a connected view of CloudOps – from writin
 #### Some event photos
 
 ![Attending the event](/images/4-EventParticipated/4.3-Event3/attendees-photo.jpg)
-![Ảnh chụp chung](/images/4-EventParticipated/4.3-Event3/group-photo.jpg)
+![Group photo](/images/4-EventParticipated/4.3-Event3/group-photo.jpg)
 
 > Overall, the event helped me connect separate AWS topics – security, deployment, resilience, networking and availability – into one way of thinking about operating the cloud at scale.

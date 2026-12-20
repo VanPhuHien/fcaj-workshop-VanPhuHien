@@ -12,7 +12,7 @@ During my internship, I participated in three events. Each one was a memorable e
 ### [Event 1](4.1-Event1/)  
 &emsp;**Event Name:** Buildathon Kickoff: Code the Future with CMC Global  
 
-&emsp;**Date & Time:** September 26, 2026  
+&emsp;**Date & Time:** September 26, 2026, 09:00  
 
 &emsp;**Location:** Bitexco Financial Tower, 26th Floor, 02 Hai Trieu Street, Saigon Ward, Ho Chi Minh City  
 

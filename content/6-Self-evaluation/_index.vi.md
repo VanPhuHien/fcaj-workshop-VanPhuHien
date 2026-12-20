@@ -61,14 +61,14 @@ Thông qua việc viết worklog hằng tuần, thực hành các bài lab, tham
 | 2   | **Khả năng học hỏi**                | Tự đọc tài liệu, làm lab và áp dụng nhanh vào dự án thực tế                                                                    | ✅   | ☐   | ☐          |
 | 3   | **Chủ động**                        | Chủ động lập kế hoạch cấu hình theo thứ tự phụ thuộc, tự xử lý sự cố bằng CloudWatch Logs; còn chờ bản thiết kế chốt mới làm phần phụ thuộc | ✅   | ☐   | ☐          |
 | 4   | **Tinh thần trách nhiệm**           | Hoàn thành các hạng mục hạ tầng và giao diện đúng tiến độ, có kiểm chứng cảnh báo bằng email                                   | ✅   | ☐   | ☐          |
-| 5   | **Kỷ luật**                         | Duy trì worklog theo tuần; chưa đều ở việc cập nhật các mục tài liệu còn lại của báo cáo                                       | ☐   | ✅   | ☐          |
+| 5   | **Kỷ luật**                         | Duy trì worklog theo tuần; giai đoạn đầu còn dồn việc cập nhật các mục tài liệu khác sang cuối kỳ                               | ☐   | ✅   | ☐          |
 | 6   | **Tính cầu tiến**                   | Sẵn sàng tiếp nhận phản hồi từ nhóm Thiết kế và điều chỉnh giao diện, cấu hình                                                 | ✅   | ☐   | ☐          |
 | 7   | **Giao tiếp**                       | Trao đổi rõ ràng với nhóm; cần trình bày ngắn gọn và tự tin hơn khi thuyết trình                                               | ☐   | ✅   | ☐          |
 | 8   | **Hợp tác nhóm**                    | Phối hợp tốt giữa nhóm Thiết kế, backend và triển khai; rà soát chéo để đồng bộ nội dung                                       | ✅   | ☐   | ☐          |
 | 9   | **Ứng xử chuyên nghiệp**            | Tôn trọng các thành viên và người hướng dẫn, trao đổi lịch sự                                                                  | ✅   | ☐   | ☐          |
 | 10  | **Tư duy giải quyết vấn đề**        | Biết kiểm tra theo từng lớp (CloudFront, API, quyền IAM, log); cần rèn luyện thêm với sự cố phức tạp                            | ☐   | ✅   | ☐          |
 | 11  | **Đóng góp vào dự án/tổ chức**      | Hoàn thiện phần hạ tầng DevOps và giao diện web của SpeakApp, đồng bộ chi phí và báo cáo cấu hình với nhóm                       | ✅   | ☐   | ☐          |
-| 12  | **Tổng thể**                        | Hoàn thành phần việc được giao và tiến bộ rõ về kiến thức AWS; vẫn còn một số mục báo cáo cần hoàn thiện                        | ☐   | ✅   | ☐          |
+| 12  | **Tổng thể**                        | Hoàn thành phần việc được giao, tiến bộ rõ về kiến thức AWS và hoàn thiện đầy đủ báo cáo thực tập                              | ☐   | ✅   | ☐          |
 
 ### 3. Điểm mạnh
 
@@ -82,7 +82,7 @@ Thông qua việc viết worklog hằng tuần, thực hành các bài lab, tham
 * **Kiến thức Cloud và DevOps:** Em cần học thêm về High Availability, Auto Scaling, Load Balancer, Infrastructure as Code, CI/CD và centralized logging. Phần lớn cấu hình trong SpeakApp em thực hiện thủ công trên Console, chưa tự động hóa.
 * **Kiểm thử:** Việc kiểm thử hiện chủ yếu là thử luồng chính bằng tay cùng nhóm Thiết kế. Em cần xây dựng bộ test case rõ ràng, có kết quả mong đợi và bằng chứng cho từng hạng mục.
 * **Quản lý thời gian:** Khối lượng hạ tầng và giao diện dồn vào tuần 9 và tuần 10. Em cần ước lượng thời gian tốt hơn và dành thời gian riêng cho kiểm thử và hoàn thiện tài liệu.
-* **Hoàn thiện tài liệu:** Một số mục của báo cáo (đề xuất, blog, workshop) em chưa cập nhật đầy đủ. Em cần đưa việc cập nhật tài liệu vào kế hoạch từng tuần thay vì để cuối kỳ.
+* **Tiến độ cập nhật tài liệu:** Một số mục của báo cáo (đề xuất, blog, workshop) còn bị dồn sang cuối kỳ mới hoàn thiện. Em cần đưa việc cập nhật tài liệu vào kế hoạch từng tuần thay vì để cuối kỳ.
 * **Giao tiếp và trình bày:** Em cần trình bày ngắn gọn, tập trung vào ý chính và chủ động báo sớm khi gặp khó khăn, kèm log và các bước đã kiểm tra.
 * **Bảo mật thông tin:** Em cần giữ thói quen che AWS Account ID, Access Key, thông tin đăng nhập trong ảnh minh chứng và ưu tiên dùng IAM Role thay cho Access Key dài hạn.
 
@@ -93,7 +93,7 @@ Thông qua việc viết worklog hằng tuần, thực hành các bài lab, tham
 * Nghiên cứu sâu hơn về bảo mật trên AWS, trong đó có Secrets Manager và Systems Manager Parameter Store.
 * Tìm hiểu High Availability, Auto Scaling và các kiến trúc có khả năng mở rộng.
 * Xây dựng bộ test case cho giao diện web và luồng xử lý của SpeakApp, kèm bằng chứng kiểm thử.
-* Hoàn thiện các mục còn lại của báo cáo và duy trì việc ghi worklog đều đặn mỗi tuần.
+* Duy trì thói quen ghi worklog và cập nhật tài liệu dự án đều đặn ngay từ đầu trong các dự án tiếp theo.
 * Luyện kỹ năng thuyết trình và chủ động phản hồi sớm khi gặp khó khăn.
 
 ### 6. Kết luận tự đánh giá

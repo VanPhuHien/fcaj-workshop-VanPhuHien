@@ -12,7 +12,7 @@ Trong quá trình thực tập, em đã tham gia 3 events, với mỗi event là
 ### [Event 1](4.1-Event1/)
 &emsp;**Tên sự kiện:** Buildathon Kickoff: Code the Future with CMC Global
 
-&emsp;**Thời gian:** ngày 26/09/2026
+&emsp;**Thời gian:** ngày 26/09/2026, 09:00
 
 &emsp;**Địa điểm:** Bitexco Financial Tower, tầng 26, số 02 đường Hải Triều, phường Sài Gòn, TP. Hồ Chí Minh
 

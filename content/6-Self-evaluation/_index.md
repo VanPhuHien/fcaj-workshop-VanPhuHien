@@ -61,14 +61,14 @@ To assess this period objectively, I evaluate myself based on the contents below
 | 2   | **Ability to learn**                  | Read documentation, practice labs, and apply them quickly to a real project                                                      | ✅    | ☐    | ☐       |
 | 3   | **Proactiveness**                     | Planned configuration in dependency order and handled issues with CloudWatch Logs; sometimes waited for the final design before doing dependent work | ✅    | ☐    | ☐       |
 | 4   | **Sense of responsibility**           | Completed infrastructure and interface tasks on schedule and verified alerts by email                                            | ✅    | ☐    | ☐       |
-| 5   | **Discipline**                        | Kept weekly worklogs; less consistent in updating the remaining sections of the report                                           | ☐    | ✅    | ☐       |
+| 5   | **Discipline**                        | Kept weekly worklogs; initially fell behind on updating the remaining report sections before catching up at the end | ☐    | ✅    | ☐       |
 | 6   | **Progressive mindset**               | Willing to receive feedback from the Design group and adjust the interface and configuration                                     | ✅    | ☐    | ☐       |
 | 7   | **Communication**                     | Communicate clearly with the team; need to present more concisely and confidently                                                | ☐    | ✅    | ☐       |
 | 8   | **Teamwork**                          | Worked well across the Design, backend, and Deployment groups; cross-reviewed to keep content consistent                         | ✅    | ☐    | ☐       |
 | 9   | **Professional conduct**              | Respectful and courteous toward teammates and mentors                                                                            | ✅    | ☐    | ☐       |
 | 10  | **Problem-solving**                   | Check issues layer by layer (CloudFront, API, IAM permissions, logs); need more practice with complex incidents                  | ☐    | ✅    | ☐       |
 | 11  | **Contribution to project/team**      | Completed SpeakApp's DevOps infrastructure and web interface, and aligned costs and configuration reports with the Design group  | ✅    | ☐    | ☐       |
-| 12  | **Overall**                           | Completed assigned work and improved clearly in AWS knowledge; some report sections still need to be completed                   | ☐    | ✅    | ☐       |
+| 12  | **Overall**                           | Completed assigned work, improved clearly in AWS knowledge, and finalized the internship report                                 | ☐    | ✅    | ☐       |
 
 ### 3. Strengths
 
@@ -82,7 +82,7 @@ To assess this period objectively, I evaluate myself based on the contents below
 * **Cloud and DevOps knowledge:** I need to learn more about High Availability, Auto Scaling, Load Balancers, Infrastructure as Code, CI/CD, and centralized logging. Most SpeakApp configuration was done manually in the Console and not yet automated.
 * **Testing:** Testing so far has mostly meant trying the main flows by hand with the Design group. I need to build clear test cases with expected results and evidence for each item.
 * **Time management:** The infrastructure and interface workload piled up in weeks 9 and 10. I need to estimate time better and set aside separate time for testing and documentation.
-* **Completing documentation:** Some report sections (proposal, blogs, workshop) are not yet fully updated. I need to put documentation updates into each week's plan instead of leaving them to the end.
+* **Documentation cadence:** Some report sections (proposal, blogs, workshop) were left until the end of the term to finalize. I need to put documentation updates into each week's plan instead of leaving them to the end.
 * **Communication and presentation:** I need to present more concisely, focus on the key points, and report difficulties early with logs and the steps already checked.
 * **Information security:** I need to keep the habit of masking AWS Account IDs, Access Keys, and credentials in screenshots, and prefer IAM Roles over long-term Access Keys.
 
@@ -93,7 +93,7 @@ To assess this period objectively, I evaluate myself based on the contents below
 * Study AWS security in more depth, including Secrets Manager and Systems Manager Parameter Store.
 * Learn about High Availability, Auto Scaling, and scalable architectures.
 * Build test cases for SpeakApp's web interface and processing flow, with testing evidence.
-* Complete the remaining report sections and keep writing weekly worklogs consistently.
+* Keep writing weekly worklogs and updating project documentation consistently from the start in future projects.
 * Practice presentation skills and report difficulties early.
 
 ### 6. Conclusion

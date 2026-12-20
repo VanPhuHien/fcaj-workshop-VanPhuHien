@@ -8,7 +8,7 @@ pre: " <b> 4.1. </b> "
 
 # Summary Report: “Buildathon Kickoff: Code the Future with CMC Global”
 
-**Date:** September 26, 2026  
+**Date:** September 26, 2026, 09:00  
 **Location:** Bitexco Financial Tower, 26th Floor, 02 Hai Trieu Street, Saigon Ward, Ho Chi Minh City  
 **Role:** Attendee  
 

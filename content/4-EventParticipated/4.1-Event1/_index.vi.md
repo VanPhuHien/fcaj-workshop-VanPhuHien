@@ -8,7 +8,7 @@ pre: " <b> 4.1. </b> "
 
 # Bài thu hoạch “Buildathon Kickoff: Code the Future with CMC Global”
 
-**Thời gian:** ngày 26/09/2026  
+**Thời gian:** ngày 26/09/2026, 09:00  
 **Địa điểm:** Bitexco Financial Tower, tầng 26, số 02 đường Hải Triều, phường Sài Gòn, TP. Hồ Chí Minh  
 **Vai trò trong sự kiện:** Người tham dự  
 
